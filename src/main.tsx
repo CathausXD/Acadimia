@@ -3,13 +3,14 @@ import ReactDOM from 'react-dom/client'
 import App from './App'
 import './index.css'
 
-// Registrar service worker
-if ("serviceWorker" in navigator) {
-  window.addEventListener("load", () => {
-    navigator.serviceWorker.register("/service-worker.js")
-      .then(() => console.log("✅ Service Worker registrado"))
-      .catch((err) => console.log("❌ SW falhou:", err));
-  });
+// Aplicar tema salvo ao carregar
+const savedTheme = localStorage.getItem("theme") || "dark"
+if (savedTheme === "dark") {
+  document.documentElement.classList.add("dark")
+  document.documentElement.classList.remove("light")
+} else {
+  document.documentElement.classList.add("light")
+  document.documentElement.classList.remove("dark")
 }
 
 ReactDOM.createRoot(document.getElementById('root')!).render(

@@ -3,5 +3,30 @@
 @tailwind utilities;
 
 body {
-  @apply bg-piano text-white;
+  @apply bg-neutral-950 text-white;
+}
+
+html.dark body {
+  @apply bg-neutral-950 text-white;
+}
+
+html.light body {
+  @apply bg-white text-slate-950;
+}
+
+/* Remove spinners from numeric inputs to avoid overlap with suffix labels */
+input[type="number"]::-webkit-outer-spin-button,
+input[type="number"]::-webkit-inner-spin-button {
+  -webkit-appearance: none;
+  margin: 0;
+}
+
+input[type="number"] {
+  -moz-appearance: textfield;
+  appearance: textfield;
+}
+
+/* Keep native date picker intact */
+input[type="date"] {
+  cursor: pointer;
 }
