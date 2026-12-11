@@ -64,7 +64,10 @@ export default function App() {
   const [weight, setWeight] = useState("")
   const [date, setDate] = useState(() => new Date().toISOString().split("T")[0])
   const [weights, setWeights] = useState<WeightEntry[]>([])
-  const [editIndex, setEditIndex] = useState<number | null | string>(null)
+  const [editWeightId, setEditWeightId] = useState<string | null>(null)
+  const [editWeightValue, setEditWeightValue] = useState("")
+  const [editWeightDate, setEditWeightDate] = useState("")
+  const [showAllWeights, setShowAllWeights] = useState(false)
   const [weightChartExpanded, setWeightChartExpanded] = useState(false)
 
   const fetchWeights = async (userId: string) => {
@@ -89,15 +92,18 @@ export default function App() {
     setWeights(weights.filter(w => w.id !== id))
   }
 
+  const closeWeightEdit = () => {
+    setEditWeightId(null)
+    setEditWeightValue("")
+    setEditWeightDate("")
+  }
+
   const saveEdit = async () => {
-    if (editIndex === null || typeof editIndex !== "number" || !weight) return
-    const updated = { date: date, value: parseFloat(weight) }
-    const weightId = weights[editIndex].id
-    await updateDoc(doc(db, "weights", weightId), updated)
-    setWeights(weights.map((w, i) => (i === editIndex ? { ...w, ...updated } : w)))
-    setEditIndex(null)
-    setWeight("")
-    setDate(new Date().toISOString().split("T")[0])
+    if (!editWeightId || !editWeightValue || !editWeightDate) return
+    const updated = { date: editWeightDate, value: parseFloat(editWeightValue) }
+    await updateDoc(doc(db, "weights", editWeightId), updated)
+    setWeights(prev => prev.map(w => (w.id === editWeightId ? { ...w, ...updated } : w)))
+    closeWeightEdit()
   }
 
   // ---------------- MEDIDAS ----------------
@@ -366,7 +372,7 @@ export default function App() {
               <div className="space-y-3">
                 {[...weights]
                   .sort((a, b) => new Date(b.date).getTime() - new Date(a.date).getTime())
-                  .slice(0, editIndex === "showAll" ? weights.length : 5)
+                  .slice(0, showAllWeights ? weights.length : 5)
                   .map((entry, index) => (
                     <div
                       key={entry.id}
@@ -397,9 +403,9 @@ export default function App() {
                         <button
                           className="rounded-full p-2 bg-white border border-zinc-200 text-[#06b6d4] hover:bg-cyan-50 transition dark:bg-zinc-900 dark:border-zinc-700 hover:dark:bg-cyan-500/20 shadow"
                           onClick={() => {
-                            setEditIndex(weights.indexOf(entry))
-                            setWeight(entry.value.toString())
-                            setDate(entry.date)
+                            setEditWeightId(entry.id)
+                            setEditWeightValue(entry.value.toString())
+                            setEditWeightDate(entry.date)
                           }}
                           aria-label="Editar"
                         >
@@ -408,19 +414,19 @@ export default function App() {
                       </div>
                     </div>
                   ))}
-                {weights.length > 5 && editIndex !== "showAll" && (
+                {weights.length > 5 && !showAllWeights && (
                   <button
                     type="button"
-                    onClick={() => setEditIndex("showAll")}
+                    onClick={() => setShowAllWeights(true)}
                     className="w-full mt-4 bg-[#06b6d4] text-black font-bold px-6 py-2 rounded-lg hover:opacity-90 transition"
                   >
                     Ver mais ({weights.length - 5} entradas)
                   </button>
                 )}
-                {editIndex === "showAll" && (
+                {weights.length > 5 && showAllWeights && (
                   <button
                     type="button"
-                    onClick={() => setEditIndex(null)}
+                    onClick={() => setShowAllWeights(false)}
                     className="w-full mt-4 bg-zinc-700 text-white font-bold px-6 py-2 rounded-lg hover:opacity-90 transition"
                   >
                     Ver menos
@@ -654,24 +660,24 @@ export default function App() {
       )}
 
       {/* Modal de edição de peso */}
-      {typeof editIndex === "number" && (
+      {editWeightId !== null && (
         <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50">
           <div className="bg-white text-slate-900 dark:bg-zinc-900 dark:text-white p-6 rounded-2xl shadow-xl w-80 relative">
-            <button className="absolute top-3 right-3 text-gray-500 hover:text-black dark:text-gray-400 dark:hover:text-white" onClick={() => setEditIndex(null)}>
+            <button className="absolute top-3 right-3 text-gray-500 hover:text-black dark:text-gray-400 dark:hover:text-white" onClick={closeWeightEdit}>
               <X size={20} />
             </button>
             <h2 className="text-xl font-bold mb-4 text-[#06b6d4]">Editar Peso</h2>
             <input
               type="number"
               placeholder="Peso (kg)"
-              value={weight}
-              onChange={(e) => setWeight(e.target.value)}
+              value={editWeightValue}
+              onChange={(e) => setEditWeightValue(e.target.value)}
               className="w-full px-3 py-2 rounded-lg bg-white text-slate-900 border border-zinc-300 mb-3 dark:bg-zinc-800 dark:text-white dark:border-zinc-700"
             />
             <input
               type="date"
-              value={date}
-              onChange={(e) => setDate(e.target.value)}
+              value={editWeightDate}
+              onChange={(e) => setEditWeightDate(e.target.value)}
               className="w-full px-3 py-2 rounded-lg bg-white text-slate-900 border border-zinc-300 mb-3 dark:bg-zinc-800 dark:text-white dark:border-zinc-700"
             />
             <button
