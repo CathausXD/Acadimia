@@ -1,40 +1,26 @@
-import React, { useEffect, useState } from 'react'
-import { Sun, Moon } from 'lucide-react'
+import React, { useEffect, useState } from "react"
+import { Moon, Sun } from "lucide-react"
+import { IconButton } from "./ui"
 
 export default function ThemeToggle() {
-  const [theme, setTheme] = useState<string>(() => {
-    if (typeof window !== 'undefined') {
-      return localStorage.getItem("theme") || "dark"
-    }
-    return "dark"
-  })
+  const [theme, setTheme] = useState<string>(() => localStorage.getItem("theme") || "dark")
 
   useEffect(() => {
     const html = document.documentElement
-    if (theme === "dark") {
-      html.classList.add("dark")
-      html.classList.remove("light")
-      html.style.colorScheme = "dark"
-    } else {
-      html.classList.add("light")
-      html.classList.remove("dark")
-      html.style.colorScheme = "light"
-    }
+    html.classList.toggle("dark", theme === "dark")
+    html.classList.toggle("light", theme !== "dark")
+    html.style.colorScheme = theme === "dark" ? "dark" : "light"
     localStorage.setItem("theme", theme)
+    document.querySelector('meta[name="theme-color"]')?.setAttribute("content", theme === "dark" ? "#09090b" : "#fafafa")
   }, [theme])
 
-  const toggleTheme = () => {
-    setTheme(theme === "dark" ? "light" : "dark")
-  }
-
   return (
-    <button
-      onClick={toggleTheme}
-      className="p-2 rounded-full bg-white border border-zinc-200 hover:bg-cyan-50 transition shadow-lg text-[#06b6d4] dark:bg-zinc-800 dark:text-white dark:border-zinc-700 dark:hover:bg-zinc-700"
-      aria-label="Alternar tema"
-      title={theme === "dark" ? "Modo claro" : "Modo escuro"}
+    <IconButton
+      label={theme === "dark" ? "Usar tema claro" : "Usar tema escuro"}
+      onClick={() => setTheme(theme === "dark" ? "light" : "dark")}
+      className="h-10 w-10"
     >
-      {theme === "dark" ? <Sun size={20} /> : <Moon size={20} />}
-    </button>
+      {theme === "dark" ? <Sun size={19} /> : <Moon size={19} />}
+    </IconButton>
   )
 }
